@@ -1,0 +1,20 @@
+
+:root{
+  --shadow: 0 6px 16px rgba(0,0,0,.08);
+}
+*{ -webkit-tap-highlight-color: transparent; }
+body{ overflow-y: overlay; }
+.table-responsive{ overflow-x:auto; }
+.nowrap, .table td, .table th{ white-space:nowrap; }
+.table td, .table th { vertical-align: middle; }
+.card{ box-shadow: var(--shadow); border:0; }
+.sticky-actions{ position:sticky; bottom:0; background:#fff; padding:.5rem; border-top:1px solid rgba(0,0,0,.1); }
+input[type=number]::-webkit-outer-spin-button,
+input[type=number]::-webkit-inner-spin-button{ -webkit-appearance:none; margin:0; }
+input[type=number]{ -moz-appearance: textfield; }
+.badge-pill{ border-radius: 1rem; }
+.navbar .nav-link.active{ font-weight:700; text-decoration: underline; }
+.h-scroll{ overflow-x:auto; }
+.h-scroll > *{ min-width: 640px; } /* ensure horizontal scroll on mobile for wide cards if needed */
+.small-muted{ font-size:.875rem; opacity:.75; }
+#appRoot{ min-height: 60vh; }
