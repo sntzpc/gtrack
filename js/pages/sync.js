@@ -8,9 +8,9 @@ export class SyncPage {
     this.render();
   }
   render(){
-    const btnPush = el('button',{className:'btn btn-primary me-2', type:'button'},['Push Perubahan']);
-    const btnPull = el('button',{className:'btn btn-outline-primary me-2', type:'button'},['Tarik Perubahan']);
-    const btnFull = el('button',{className:'btn btn-outline-danger', type:'button'},['Sinkronisasi Penuh']);
+    const btnPush = el('button',{className:'btn btn-primary me-2', type:'button'},['Push']);
+    const btnPull = el('button',{className:'btn btn-outline-primary me-2', type:'button'},['Tarik']);
+    const btnFull = el('button',{className:'btn btn-outline-danger', type:'button'},['Sync']);
 
     btnPush.addEventListener('click', async ()=>{ await doPush(btnPush); updateLastSyncLabel(); });
     btnPull.addEventListener('click', async ()=>{ await doPull(btnPull); updateLastSyncLabel(); });

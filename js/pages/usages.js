@@ -14,16 +14,14 @@ export class UsagesPage {
     const bc = textInput('');
     const name = textInput('');
     const qty = numberInput(1,'0.01','0');
-    const purpose = textInput('Menu/Keperluan (opsional)');
-    const note = textInput('Catatan (opsional)');
+    const purpose = textInput('');
+    const note = textInput('');
     const btnScan = el('button',{className:'btn btn-outline-secondary btn-sm', type:'button'},['Scan']);
     btnScan.addEventListener('click',()=> Scanner.onResult(code=> bc.value = code ));
 
     const btnUse = el('button',{className:'btn btn-danger', type:'button'},['Catat Pemakaian']);
     btnUse.addEventListener('click',()=>{
       const prod = findProduct(bc.value.trim(), name.value.trim());
-      if(!prod){ toast('Produk tidak ditemukan. Isi Nama untuk non-barcode.'); return; }
-      const need = +qty.value || 0;
       const picks = fifoAllocate(prod.id, need);
       if(!picks){ toast('Stok tidak cukup.'); return; }
       const now = new Date().toISOString();

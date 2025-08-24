@@ -1,3 +1,4 @@
+// js/ui.js — REPLACE ALL
 export function qs(sel, root=document){ return root.querySelector(sel); }
 export function qsa(sel, root=document){ return Array.from(root.querySelectorAll(sel)); }
 
@@ -20,9 +21,28 @@ export function nowIso(){ return new Date().toISOString(); }
 export function fmt(n){ return new Intl.NumberFormat('id-ID').format(n||0); }
 export function fmtDate(iso){ if(!iso) return ''; const d = new Date(iso); return d.toLocaleString('id-ID', { day:'2-digit', month:'2-digit', year:'numeric', hour:'2-digit', minute:'2-digit', second:'2-digit', hour12:false }); }
 
-export function el(tag, attrs={}, children=[]){
-  const e = Object.assign(document.createElement(tag), attrs);
-  children.forEach(c=> e.append(c));
+export function el(tag, attrs = {}, children = []) {
+  const e = document.createElement(tag);
+
+  // set attributes/properties secara aman
+  for (const [k, v] of Object.entries(attrs || {})) {
+    if (k === 'className') {
+      e.className = v;
+    } else if (k === 'dataset' && v && typeof v === 'object') {
+      Object.entries(v).forEach(([dk, dv]) => e.dataset[dk] = dv);
+    } else if (k === 'style' && v && typeof v === 'object') {
+      Object.assign(e.style, v);
+    } else {
+      // default: pakai setAttribute; kalau gagal, baru coba set property
+      try {
+        e.setAttribute(k, v);
+      } catch (_) {
+        try { e[k] = v; } catch (_) {}
+      }
+    }
+  }
+
+  (children || []).forEach(c => e.append(c));
   return e;
 }
 
@@ -56,6 +76,31 @@ export function select(opts=[], value=''){
     return op;
   }));
   return s;
+}
+
+export function datalistInput(listId, values = [], value = '') {
+  const wrap = document.createElement('div');
+  const dl = document.createElement('datalist');
+  dl.id = listId;
+  dl.append(...values.map(v => el('option', { value: String(v) })));
+
+  const inp = document.createElement('input');
+  inp.type = 'text';
+  inp.className = 'form-control';
+  inp.value = value || '';
+  // penting: gunakan setAttribute untuk atribut 'list'
+  inp.setAttribute('list', listId);
+
+  wrap.append(dl, inp);
+
+  return {
+    wrap,
+    input: inp,
+    datalist: dl,
+    setValues: (vals = []) => {
+      dl.replaceChildren(...vals.map(v => el('option', { value: String(v) })));
+    }
+  };
 }
 
 export function collapseNavbar(){

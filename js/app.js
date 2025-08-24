@@ -58,3 +58,41 @@ async function main(){
 }
 
 document.addEventListener('DOMContentLoaded', main);
+
+// BAR STATUS PENGGUNAAN LOCAL STORAGE
+        function getLocalStorageUsage() {
+            let total = 0;
+            for (let i = 0; i < localStorage.length; i++) {
+                const key = localStorage.key(i);
+                const val = localStorage.getItem(key);
+                total += key.length + (val ? val.length : 0);
+            }
+            return total;
+        }
+
+        function updateStorageBar() {
+            const usedBytes = getLocalStorageUsage();
+            const maxBytes = 5 * 1024 * 1024;
+            const freeBytes = Math.max(maxBytes - usedBytes, 0);
+            const percent = Math.min(usedBytes / maxBytes * 100, 100);
+            let color = "#3498db";
+            if (percent > 80) color = "#e74c3c";
+            else if (percent > 60) color = "#f1c40f";
+
+            // Update bar
+            const bar = document.getElementById("storage-bar");
+            bar.style.width = percent + "%";
+            bar.style.background = color;
+
+            // Info teks
+            const freeMB = (freeBytes / (1024 * 1024)).toFixed(2);
+            const maxMB = (maxBytes / (1024 * 1024)).toFixed(0);
+            let info = `${freeMB} MB free of ${maxMB} MB`;
+
+            const infoText = document.getElementById("storage-info-text");
+            infoText.textContent = info;
+        }
+
+        document.addEventListener("DOMContentLoaded", function () {
+            updateStorageBar();
+        });

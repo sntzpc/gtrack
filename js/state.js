@@ -1,16 +1,17 @@
+// js/state.js — REPLACE ALL
 export const state = {
   settings: {
-    gasUrl: '',                 // Apps Script WebApp URL
-    sheetUrl: '',               // Optional (for reference)
     deviceId: '',
     currency: 'IDR',
     minDaysToExpire: 7,
     lastPullAt: '',
     lastPushAt: '',
+    // master satuan di sisi klien (dilist di datalist)
+    units: ['pcs','g','kg','ml','l']
   },
   products: [],
   categories: [],
-  stores: [],
+  stores: [],           // master toko/sumber (sinkron ke Sheet)
   purchases: [],
   purchase_items: [],
   usages: [],
@@ -18,6 +19,5 @@ export const state = {
   stock_lots: [],
   sync_queue: [],
   sync_log: [],
-  // transient (not persisted directly)
   _index: {}
 };

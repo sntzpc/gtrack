@@ -1,4 +1,5 @@
-import { el, textInput, numberInput, tableWrap, toast } from '../ui.js';
+// js/pages/purchases.js — REPLACE ALL
+import { el, textInput, numberInput, tableWrap, toast, datalistInput } from '../ui.js';
 import { state } from '../state.js';
 import { persist } from '../storage.js';
 import { queueChange } from '../sync.js';
@@ -12,8 +13,9 @@ export class PurchasesPage {
     this.render();
   }
   render(){
-    const store = textInput('Toko / Sumber');
-    const note = textInput('Catatan');
+    // ---- Store input with datalist ----
+    const dlStores = datalistInput('dlStores', state.stores.filter(s=>!s.is_deleted).map(s=>s.name));
+    const note = textInput('');
 
     // cart row inputs
     const bc = textInput('');
@@ -42,11 +44,12 @@ export class PurchasesPage {
     });
 
     const btnCommit = el('button',{className:'btn btn-success', type:'button'},['Simpan Belanja']);
-    btnCommit.addEventListener('click',()=> this.commitPurchase(store.value.trim(), note.value.trim()) );
+    btnCommit.addEventListener('click',()=> this.commitPurchase(dlStores.input.value.trim(), note.value.trim()) );
 
     const form = el('div',{className:'card p-3 mb-3'},[
       el('div',{className:'row g-2'},[
-        this.f('Toko/Sumber', store), this.f('Catatan', note),
+        this.f('Toko/Sumber', dlStores.wrap),
+        this.f('Catatan', note),
       ]),
       el('hr'),
       el('div',{className:'row g-2'},[
@@ -56,8 +59,7 @@ export class PurchasesPage {
         this.f('Harga Satuan', unitPrice),
         this.f('Expired (opsional)', expiry),
       ]),
-      el('div',{className:'mt-2'},[btnAddRow]),
-      el('div',{className:'sticky-actions'},[btnCommit])
+      el('div',{className:'sticky-actions'},[btnAddRow, el('span',{className:'ms-2'},[]), btnCommit])
     ]);
 
     // cart table
@@ -94,12 +96,27 @@ export class PurchasesPage {
     this.tbody.replaceChildren(...rows);
   }
 
-  commitPurchase(store, note){
-    if(!this.cart.length){ return; }
+  commitPurchase(storeName, note){
+    if(!this.cart.length){ toast('Keranjang kosong.'); return; }
     const now = new Date().toISOString();
+
+    // ==== auto-add store if new ====
+    let store_id = '';
+    if(storeName){
+      const exists = state.stores.find(s=> !s.is_deleted && s.name.toLowerCase()===storeName.toLowerCase());
+      if(exists){ store_id = exists.id; }
+      else{
+        const s = { id: crypto.randomUUID(), name: storeName, note:'', created_at: now, updated_at: now, is_deleted:false };
+        state.stores.push(s);
+        persist('stores');
+        queueChange('Stores','UPSERT', s);
+        store_id = s.id;
+      }
+    }
+
     const pid = crypto.randomUUID();
     const purchase = {
-      id: pid, date: now.slice(0,10), store_id: '', note, total: 0,
+      id: pid, date: now.slice(0,10), store_id, note, total: 0,
       device_id: (window.groState?.settings?.deviceId)||'',
       created_at: now, updated_at: now, is_deleted: false
     };
@@ -118,8 +135,8 @@ export class PurchasesPage {
     });
     purchase.total = total;
     queueChange('Purchases','UPSERT', purchase);
-    // persist & rebuild lots
     persist('purchases'); persist('purchase_items');
+
     rebuildLots();
     this.cart = []; this.refreshCart();
     toast('Belanja disimpan.');
@@ -142,7 +159,6 @@ function findOrCreateProductByBarcode(barcode, name){
     return p;
   }else{
     if(!name) return null;
-    // non-barcode product
     const ex = state.products.find(p=>p.name.toLowerCase()===name.toLowerCase());
     if(ex) return ex;
     const now = new Date().toISOString();
